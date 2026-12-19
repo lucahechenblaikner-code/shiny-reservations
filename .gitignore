@@ -1,0 +1,6 @@
+*.sqlite
+.Rhistory
+.RData
+.Rproj.user/
+rsconnect/
+*.pdf

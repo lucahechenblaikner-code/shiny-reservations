@@ -1,0 +1,102 @@
+---
+title: ""
+output:
+  pdf_document:
+    latex_engine: xelatex
+fontsize: 11pt
+geometry: margin=2.5cm
+params:
+  cfg: NULL
+  first_name: ""
+  last_name: ""
+  salutation: ""
+  room: ""
+  arrival: !r Sys.Date()
+  departure: !r Sys.Date()
+  adults: 2
+  children: 0
+  children_tax: 0
+  price: 0
+---
+
+```{r include=FALSE}
+cfg <- params$cfg
+p   <- cfg$property
+co  <- cfg$confirmation
+
+# Escape characters that have a special meaning in LaTeX
+tex <- function(x) {
+  x <- gsub("\\\\", "\\\\textbackslash{}", x)
+  x <- gsub("([&%$#_{}])", "\\\\\\1", x)
+  x <- gsub("~", "\\\\textasciitilde{}", x)
+  gsub("\\^", "\\\\textasciicircum{}", x)
+}
+
+nights  <- as.integer(params$departure - params$arrival)
+stay    <- params$price * nights
+tax     <- cfg$tourist_tax_per_night * (params$adults + params$children_tax) * nights
+total   <- stay + tax
+money   <- function(x) paste(formatC(x, format = "f", digits = 2), tex(cfg$currency))
+
+guests_text <- paste0(params$adults, " adult(s)",
+                      if (params$children > 0) paste0(" + ", params$children, " child(ren)"))
+```
+
+**`r tex(p$name)`** \
+`r tex(p$address)`
+
+\vspace{0.3cm}
+
+\noindent \textbf{\LARGE `r tex(co$title)`}
+
+\vspace{0.3em}
+
+`r tex(co$greeting)` `r tex(params$salutation)` `r tex(params$last_name)`,
+
+`r tex(co$intro)`
+
+\vspace{0.3cm}
+
+\begin{tabular}{ll}
+\textbf{Arrival:} & `r format(params$arrival, "%d.%m.%Y")` \\
+\textbf{Departure:} & `r format(params$departure, "%d.%m.%Y")` \\
+\textbf{Nights:} & `r nights` \\
+\textbf{Guests:} & `r guests_text` \\
+\textbf{Arrangement:} & `r tex(co$arrangement)` \\
+\textbf{Room:} & `r tex(params$room)` \\
+\end{tabular}
+
+\vspace{0.3cm}
+
+**Price**
+
+\begin{tabular}{lr}
+Accommodation & `r money(stay)` \\
+Tourist tax & `r money(tax)` \\[0.3em]
+\hline
+\textbf{Total} & \textbf{`r money(total)`} \\
+\end{tabular}
+
+\vspace{0.5cm}
+
+```{r results="asis", echo=FALSE}
+if (length(co$notes) > 0) {
+  cat("**Notes**\n\n")
+  cat(paste0("- ", tex(unlist(co$notes))), sep = "\n")
+}
+```
+
+\vspace{0.5cm}
+
+`r tex(co$closing)`
+
+`r tex(co$regards)`
+
+\vspace{1cm}
+
+`r tex(p$signature)`
+
+\vspace{0.3cm}
+
+Phone: `r tex(p$phone)` \
+E-mail: `r tex(p$email)`
