@@ -15,8 +15,8 @@ params:
   departure: !r Sys.Date()
   adults: 2
   children: 0
-  children_tax: 0
-  price: 0
+  stay: 0
+  tax: 0
 ---
 
 ```{r include=FALSE}
@@ -33,8 +33,9 @@ tex <- function(x) {
 }
 
 nights  <- as.integer(params$departure - params$arrival)
-stay    <- params$price * nights
-tax     <- cfg$tourist_tax_per_night * (params$adults + params$children_tax) * nights
+# Prices are calculated in the app (Prices tab / database)
+stay    <- params$stay
+tax     <- params$tax
 total   <- stay + tax
 money   <- function(x) paste(formatC(x, format = "f", digits = 2), tex(cfg$currency))
 

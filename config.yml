@@ -11,7 +11,9 @@ property:
 
 currency: "€"
 
-# Room types shown in the form. The colour is used in the calendar.
+# Room types offered in the form. The colour is used in the calendar and in
+# the printed monthly overview. Do not rename a room once reservations exist:
+# the name is stored with each reservation.
 rooms:
   - name: "Double room"
     color: "#1abc9c"
@@ -19,16 +21,18 @@ rooms:
     color: "#3498db"
   - name: "Family room"
     color: "#9b59b6"
+  - name: "2 x Double room"
+    color: "#e67e22"
 
-# Price per night, depending on the total number of guests (adults + children).
-prices_per_night:
+# Starting prices, written to the database on the very first start only.
+# After that, prices and tourist tax are changed in the "Prices" tab.
+# Price per night depends on the total number of guests (adults + children).
+start_prices_per_night:
   "1": 70
   "2": 110
   "3": 145
   "4": 175
-
-# Local tourist tax per person and night. Set to 0 if it does not apply.
-tourist_tax_per_night: 2.50
+start_tourist_tax: 2.50
 
 # Salutations offered in the form.
 salutations: ["Mr", "Ms", "Family"]
