@@ -59,3 +59,9 @@ The table is created on the first start.
 The price per night depends on the total number of guests and is set under
 `prices_per_night` in `config.yml`. If there is no price for a given number of
 guests, the app shows an error instead of creating the confirmation.
+
+## Demo mode
+
+With the environment variable `DEMO_MODE=true` the app uses a temporary
+database filled with sample reservations around today's date, and the PDF
+confirmation is switched off. Everything entered is lost when the app restarts.

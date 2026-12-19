@@ -19,6 +19,13 @@ room_names  <- vapply(cfg$rooms, function(r) r$name,  character(1))
 room_colors <- setNames(vapply(cfg$rooms, function(r) r$color, character(1)), room_names)
 
 #-------------------------------------------------------------------------------
+# Demo mode (DEMO_MODE=true): temporary database with sample reservations
+# around today's date, PDF export switched off. Data is lost on restart.
+#-------------------------------------------------------------------------------
+demo_mode <- tolower(Sys.getenv("DEMO_MODE", "false")) == "true"
+if (demo_mode) Sys.setenv(DB_DRIVER = "sqlite", DB_PATH = tempfile(fileext = ".sqlite"))
+
+#-------------------------------------------------------------------------------
 # Database: SQLite by default, MariaDB/MySQL if DB_DRIVER=mariadb
 #-------------------------------------------------------------------------------
 db_driver <- tolower(Sys.getenv("DB_DRIVER", "sqlite"))
@@ -67,6 +74,28 @@ if (db_driver == "mariadb") {
 
 onStop(function() poolClose(db_pool))
 
+if (demo_mode) {
+  set.seed(1)
+  guests <- c("Berger", "Novak", "Rossi", "Smith", "Keller", "Weber", "Hofer", "Moreau")
+  starts <- Sys.Date() + c(-6, -2, 0, 1, 4, 9, 13, 18)
+  for (i in seq_along(guests)) {
+    room  <- sample(room_names, 1)
+    color <- room_colors[[room]]
+    dbExecute(
+      db_pool,
+      "INSERT INTO reservations
+         (calendarId, title, `start`, `end`, category, bgColor, borderColor)
+       VALUES (?, ?, ?, ?, ?, ?, ?)",
+      params = list(
+        "rooms", paste(guests[i], "-", room),
+        format(as.POSIXct(starts[i]), "%Y-%m-%d %H:%M:%S"),
+        format(as.POSIXct(starts[i] + sample(2:5, 1)), "%Y-%m-%d %H:%M:%S"),
+        "allday", color, color
+      )
+    )
+  }
+}
+
 #-------------------------------------------------------------------------------
 # UI
 #-------------------------------------------------------------------------------
@@ -92,7 +121,13 @@ ui <- page_navbar(
     br(),
     actionButton("save", "Save reservation", class = "btn-primary"),
     br(), br(),
-    downloadButton("confirmation", "Create booking confirmation (PDF)")
+    if (demo_mode) {
+      tags$p(class = "text-muted small",
+             "Online demo: sample data, reset when the app restarts.",
+             "The PDF confirmation is switched off here.")
+    } else {
+      downloadButton("confirmation", "Create booking confirmation (PDF)")
+    }
   ),
 
   nav_panel(
